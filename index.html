@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>my little planner 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+–bg: #fdf6f9;
+–pink: #f2a7c3;
+–pink-light: #fde8f1;
+–pink-soft: #faf0f5;
+–mauve: #c9789a;
+–text: #3a2a32;
+–muted: #b89aaa;
+–white: #ffffff;
+–line: #f0dde8;
+–green: #a8c5a0;
+}
+
+body {
+background: var(–bg);
+font-family: ‘Nunito’, sans-serif;
+min-height: 100vh;
+min-height: 100dvh;
+overflow-x: hidden;
+color: var(–text);
+}
+
+/* ── PAGE SYSTEM ── */
+.page { display: none; min-height: 100vh; min-height: 100dvh; flex-direction: column; }
+.page.active { display: flex; animation: pageIn 0.4s ease both; }
+
+@keyframes pageIn {
+from { opacity: 0; transform: translateY(16px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ────── HOME PAGE ────── */
+#home {
+background: linear-gradient(160deg, #fdf0f6 0%, #fdf6f9 50%, #f5eef8 100%);
+align-items: center;
+justify-content: center;
+padding: 40px 24px;
+position: relative;
+overflow: hidden;
+}
+
+/* Decorative blobs */
+#home::before {
+content: ‘’;
+position: absolute;
+top: -60px; right: -60px;
+width: 240px; height: 240px;
+background: radial-gradient(circle, #f9d0e6 0%, transparent 70%);
+border-radius: 50%;
+pointer-events: none;
+}
+#home::after {
+content: ‘’;
+position: absolute;
+bottom: -40px; left: -40px;
+width: 180px; height: 180px;
+background: radial-gradient(circle, #e8d5f5 0%, transparent 70%);
+border-radius: 50%;
+pointer-events: none;
+}
+
+.home-inner {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 0;
+width: 100%;
+max-width: 360px;
+position: relative;
+z-index: 1;
+}
+
+.home-deco {
+font-size: 48px;
+margin-bottom: 8px;
+animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+0%,100% { transform: translateY(0); }
+50%      { transform: translateY(-8px); }
+}
+
+.home-greeting {
+font-size: 12px;
+font-weight: 600;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+color: var(–muted);
+margin-bottom: 6px;
+}
+
+.home-title {
+font-family: ‘Playfair Display’, serif;
+font-size: 36px;
+font-style: italic;
+color: var(–text);
+text-align: center;
+line-height: 1.2;
+margin-bottom: 6px;
+}
+
+.home-date {
+font-size: 13px;
+color: var(–muted);
+font-weight: 500;
+margin-bottom: 36px;
+}
+
+/* Quote card on home */
+.home-quote {
+background: var(–white);
+border: 1px solid var(–line);
+border-radius: 18px;
+padding: 20px 22px;
+text-align: center;
+width: 100%;
+margin-bottom: 36px;
+position: relative;
+}
+
+.home-quote::before {
+content: ‘✦’;
+position: absolute;
+top: -10px;
+left: 50%;
+transform: translateX(-50%);
+background: var(–bg);
+padding: 0 8px;
+font-size: 12px;
+color: var(–pink);
+}
+
+.home-quote p {
+font-size: 14px;
+line-height: 1.7;
+color: var(–text);
+font-style: italic;
+}
+
+.home-quote span {
+display: block;
+font-size: 11px;
+color: var(–muted);
+margin-top: 8px;
+font-style: normal;
+font-weight: 600;
+letter-spacing: 0.06em;
+}
+
+/* Nav buttons */
+.home-nav {
+display: flex;
+gap: 14px;
+width: 100%;
+}
+
+.nav-btn {
+flex: 1;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 10px;
+background: var(–white);
+border: 1.5px solid var(–line);
+border-radius: 20px;
+padding: 24px 16px;
+cursor: pointer;
+transition: all 0.22s ease;
+text-decoration: none;
+color: var(–text);
+}
+
+.nav-btn:active {
+transform: scale(0.96);
+border-color: var(–pink);
+background: var(–pink-soft);
+}
+
+.nav-btn-icon {
+font-size: 30px;
+}
+
+.nav-btn-label {
+font-size: 13px;
+font-weight: 600;
+color: var(–text);
+letter-spacing: 0.02em;
+}
+
+.nav-btn-sub {
+font-size: 11px;
+color: var(–muted);
+font-weight: 400;
+}
+
+.todo-count-dot {
+background: var(–pink);
+color: white;
+font-size: 10px;
+font-weight: 700;
+border-radius: 20px;
+padding: 2px 8px;
+min-width: 22px;
+text-align: center;
+}
+
+/* ────── INNER PAGES (Todo + Notes) ────── */
+#todo-page, #notes-page {
+background: var(–bg);
+}
+
+.inner-header {
+display: flex;
+align-items: center;
+gap: 14px;
+padding: 52px 24px 20px;
+background: var(–white);
+border-bottom: 1px solid var(–line);
+}
+
+.back-btn {
+width: 36px; height: 36px;
+border-radius: 50%;
+border: 1.5px solid var(–line);
+background: var(–bg);
+display: flex; align-items: center; justify-content: center;
+cursor: pointer;
+font-size: 16px;
+flex-shrink: 0;
+transition: all 0.2s;
+}
+
+.back-btn:active { background: var(–pink-light); }
+
+.inner-header-text { flex: 1; }
+.inner-title {
+font-family: ‘Playfair Display’, serif;
+font-size: 22px;
+font-style: italic;
+}
+.inner-sub {
+font-size: 11px;
+color: var(–muted);
+font-weight: 500;
+margin-top: 2px;
+}
+
+.page-content {
+flex: 1;
+padding: 20px 20px 100px;
+overflow-y: auto;
+}
+
+/* ── QUOTE STRIP ── */
+.quote-strip {
+background: linear-gradient(135deg, var(–pink-light), #f5ecf9);
+border-radius: 14px;
+padding: 14px 18px;
+margin-bottom: 18px;
+display: flex;
+align-items: flex-start;
+gap: 10px;
+border: 1px solid #f0d8eb;
+}
+
+.quote-strip-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+.quote-strip-text {
+font-size: 13px;
+font-style: italic;
+color: var(–text);
+line-height: 1.6;
+}
+
+/* ── TODO ── */
+.todo-card {
+background: var(–white);
+border-radius: 16px;
+border: 1px solid var(–line);
+overflow: hidden;
+margin-bottom: 14px;
+}
+
+.todo-list { list-style: none; }
+
+.todo-item {
+display: flex;
+align-items: center;
+gap: 12px;
+padding: 14px 18px;
+border-bottom: 1px solid var(–line);
+cursor: pointer;
+transition: background 0.15s;
+-webkit-tap-highlight-color: transparent;
+}
+
+.todo-item:last-child { border-bottom: none; }
+.todo-item:active { background: var(–pink-soft); }
+
+.checkbox {
+width: 22px; height: 22px;
+border-radius: 8px;
+border: 1.5px solid var(–line);
+flex-shrink: 0;
+display: flex; align-items: center; justify-content: center;
+transition: all 0.2s;
+background: var(–bg);
+}
+
+.todo-item.done .checkbox {
+background: var(–pink);
+border-color: var(–pink);
+}
+
+.checkbox svg { opacity: 0; transform: scale(0.4); transition: all 0.18s; }
+.todo-item.done .checkbox svg { opacity: 1; transform: scale(1); }
+
+.todo-text {
+font-size: 14px;
+font-weight: 500;
+flex: 1;
+line-height: 1.4;
+transition: all 0.2s;
+}
+
+.todo-item.done .todo-text {
+color: var(–muted);
+text-decoration: line-through;
+font-weight: 400;
+}
+
+.delete-btn {
+font-size: 16px;
+color: var(–line);
+padding: 4px;
+cursor: pointer;
+transition: color 0.15s;
+flex-shrink: 0;
+}
+.delete-btn:active { color: #e08080; }
+
+/* Add row */
+.add-row {
+display: flex;
+align-items: center;
+gap: 12px;
+padding: 14px 18px;
+background: var(–white);
+border-radius: 16px;
+border: 1.5px dashed var(–line);
+}
+
+.add-icon { font-size: 18px; flex-shrink: 0; }
+
+.add-input {
+flex: 1;
+border: none; outline: none;
+background: transparent;
+font-family: ‘Nunito’, sans-serif;
+font-size: 14px;
+font-weight: 500;
+color: var(–text);
+}
+
+.add-input::placeholder { color: var(–muted); }
+
+/* Progress */
+.progress-wrap {
+margin-top: 14px;
+display: flex;
+align-items: center;
+gap: 12px;
+}
+
+.progress-bar-bg {
+flex: 1;
+height: 6px;
+background: var(–line);
+border-radius: 10px;
+overflow: hidden;
+}
+
+.progress-bar-fill {
+height: 100%;
+background: linear-gradient(90deg, var(–pink), var(–mauve));
+border-radius: 10px;
+transition: width 0.4s ease;
+width: 0%;
+}
+
+.progress-label {
+font-size: 11px;
+font-weight: 600;
+color: var(–muted);
+white-space: nowrap;
+}
+
+/* ── NOTES ── */
+.notes-card {
+background: var(–white);
+border-radius: 16px;
+border: 1px solid var(–line);
+padding: 18px;
+margin-bottom: 14px;
+}
+
+.notes-textarea {
+width: 100%;
+min-height: 220px;
+border: none; outline: none;
+background: transparent;
+font-family: ‘Nunito’, sans-serif;
+font-size: 14px;
+font-weight: 400;
+line-height: 1.9;
+color: var(–text);
+resize: none;
+}
+
+.notes-textarea::placeholder { color: var(–muted); }
+
+/* Lined paper effect */
+.notes-card {
+background-image: repeating-linear-gradient(
+transparent,
+transparent 31px,
+var(–line) 31px,
+var(–line) 32px
+);
+background-position: 0 18px;
+}
+
+.char-count {
+font-size: 11px;
+color: var(–muted);
+text-align: right;
+margin-top: 6px;
+}
+
+/* Floating refresh quote button */
+.refresh-quote {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+background: var(–white);
+border: 1.5px solid var(–line);
+border-radius: 30px;
+padding: 8px 16px;
+font-size: 12px;
+font-weight: 600;
+color: var(–muted);
+cursor: pointer;
+margin: 0 auto;
+transition: all 0.2s;
+width: fit-content;
+}
+.refresh-quote:active { border-color: var(–pink); color: var(–mauve); }
+
+</style>
+</head>
+<body>
+
+<!-- ══ HOME PAGE ══ -->
+
+<div class="page active" id="home">
+  <div class="home-inner">
+    <div class="home-deco">🌸</div>
+    <div class="home-greeting">hello, gorgeous</div>
+    <div class="home-title">my little<br>planner</div>
+    <div class="home-date" id="homeDateStr"></div>
+
+```
+<div class="home-quote">
+  <p id="homeQuoteText"></p>
+  <span id="homeQuoteAttr"></span>
+</div>
+
+<div class="home-nav">
+  <div class="nav-btn" onclick="goTo('todo-page')">
+    <div class="nav-btn-icon">✅</div>
+    <div class="nav-btn-label">To-do</div>
+    <div class="nav-btn-sub">my tasks</div>
+    <div class="todo-count-dot" id="homeCountDot">0</div>
+  </div>
+  <div class="nav-btn" onclick="goTo('notes-page')">
+    <div class="nav-btn-icon">🗒️</div>
+    <div class="nav-btn-label">Notes</div>
+    <div class="nav-btn-sub">my thoughts</div>
+  </div>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ══ TODO PAGE ══ -->
+
+<div class="page" id="todo-page">
+  <div class="inner-header">
+    <div class="back-btn" onclick="goTo('home')">←</div>
+    <div class="inner-header-text">
+      <div class="inner-title">✅ To-do list</div>
+      <div class="inner-sub" id="todoSubLabel">let's get things done 🌷</div>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <div class="quote-strip">
+      <div class="quote-strip-icon">💬</div>
+      <div class="quote-strip-text" id="todoQuote"></div>
+    </div>
+
+```
+<div class="todo-card">
+  <ul class="todo-list" id="todoList"></ul>
+</div>
+
+<div class="add-row">
+  <div class="add-icon">＋</div>
+  <input class="add-input" id="addInput" placeholder="add a new task..." />
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">0 / 0</div>
+</div>
+
+<br>
+<div class="refresh-quote" onclick="refreshTodoQuote()">✦ new quote</div>
+```
+
+  </div>
+</div>
+
+<!-- ══ NOTES PAGE ══ -->
+
+<div class="page" id="notes-page">
+  <div class="inner-header">
+    <div class="back-btn" onclick="goTo('home')">←</div>
+    <div class="inner-header-text">
+      <div class="inner-title">🗒️ Notes</div>
+      <div class="inner-sub">your safe space to write 🌸</div>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <div class="quote-strip">
+      <div class="quote-strip-icon">💬</div>
+      <div class="quote-strip-text" id="notesQuote"></div>
+    </div>
+
+```
+<div class="notes-card">
+  <textarea class="notes-textarea" id="notesArea" placeholder="write whatever's on your mind...&#10;your thoughts, ideas, feelings ✨"></textarea>
+</div>
+<div class="char-count" id="charCount">0 characters</div>
+
+<div class="refresh-quote" onclick="refreshNotesQuote()">✦ new quote</div>
+```
+
+  </div>
+</div>
+
+<script>
+// ── QUOTES ──
+const quotes = [
+  { text: "You are capable of amazing things. One task at a time 🌷", attr: "" },
+  { text: "إنتِ أقوى مما تظنين — خطوة صغيرة بتفرق كتير ✨", attr: "" },
+  { text: "Progress, not perfection. You're doing great 🌸", attr: "" },
+  { text: "اليوم ما رح يرجع — اعمليه يستاهل 🌟", attr: "" },
+  { text: "She believed she could, so she did 💪", attr: "" },
+  { text: "كل إنجاز كبير بيبلش بخطوة صغيرة 🌺", attr: "" },
+  { text: "Done is better than perfect. Start now 🎀", attr: "" },
+  { text: "روحك بتستاهل كل الأشياء الحلوة 💗", attr: "" },
+  { text: "Believe in yourself a little more today ✨", attr: "" },
+  { text: "ما في شي بيمنعك تكوني نسخة أحلى منك كل يوم 🌷", attr: "" },
+  { text: "You've got this. One thing at a time 🌸", attr: "" },
+  { text: "حتى لو بطيئة، إنتِ لسا ماشية 💫", attr: "" },
+  { text: "Be your own cheerleader today 🎀", attr: "" },
+  { text: "كل يوم فرصة جديدة تبدأ من هون 🌟", attr: "" },
+  { text: "Small steps every day = big changes 🌺", attr: "" },
+];
+
+function getRandQuote(excludeText) {
+  let pool = quotes.filter(q => q.text !== excludeText);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+// ── DATE ──
+const now = new Date();
+const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const dateKey = now.toDateString();
+document.getElementById('homeDateStr').textContent =
+  `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+
+// ── STATE ──
+const KEY_TODOS = 'planner_todos_' + dateKey;
+const KEY_NOTES = 'planner_notes_' + dateKey;
+const KEY_HQ    = 'planner_hquote_' + dateKey;
+const KEY_TQ    = 'planner_tquote_' + dateKey;
+const KEY_NQ    = 'planner_nquote_' + dateKey;
+
+let todos = JSON.parse(localStorage.getItem(KEY_TODOS) || '[]');
+let savedHQ = localStorage.getItem(KEY_HQ);
+let savedTQ = localStorage.getItem(KEY_TQ);
+let savedNQ = localStorage.getItem(KEY_NQ);
+
+// Set daily quotes (persistent per day)
+function getOrSetQuote(key) {
+  let q = localStorage.getItem(key);
+  if (!q) { const r = getRandQuote(); q = r.text; localStorage.setItem(key, q); }
+  return q;
+}
+
+const hq = getOrSetQuote(KEY_HQ);
+const tq = getOrSetQuote(KEY_TQ);
+const nq = getOrSetQuote(KEY_NQ);
+
+document.getElementById('homeQuoteText').textContent = hq;
+document.getElementById('todoQuote').textContent = tq;
+document.getElementById('notesQuote').textContent = nq;
+
+function refreshTodoQuote() {
+  const cur = document.getElementById('todoQuote').textContent;
+  const q = getRandQuote(cur);
+  document.getElementById('todoQuote').textContent = q.text;
+  localStorage.setItem(KEY_TQ, q.text);
+}
+
+function refreshNotesQuote() {
+  const cur = document.getElementById('notesQuote').textContent;
+  const q = getRandQuote(cur);
+  document.getElementById('notesQuote').textContent = q.text;
+  localStorage.setItem(KEY_NQ, q.text);
+}
+
+// ── NAVIGATION ──
+function goTo(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  window.scrollTo(0, 0);
+  if (pageId === 'home') updateHomeDot();
+}
+
+// ── TODOS ──
+function saveTodos() { localStorage.setItem(KEY_TODOS, JSON.stringify(todos)); }
+
+function updateProgress() {
+  const total = todos.length;
+  const done = todos.filter(t => t.done).length;
+  document.getElementById('progressFill').style.width = total ? (done/total*100)+'%' : '0%';
+  document.getElementById('progressLabel').textContent = `${done} / ${total}`;
+  document.getElementById('todoSubLabel').textContent =
+    total === 0 ? "let's get things done 🌷" :
+    done === total ? "you crushed it today!! 🎉" :
+    `${total - done} task${total-done!==1?'s':''} left 💪`;
+  updateHomeDot();
+}
+
+function updateHomeDot() {
+  const remaining = todos.filter(t => !t.done).length;
+  document.getElementById('homeCountDot').textContent = remaining;
+}
+
+function renderTodos() {
+  const list = document.getElementById('todoList');
+  list.innerHTML = '';
+  todos.forEach((t, i) => {
+    const li = document.createElement('li');
+    li.className = 'todo-item' + (t.done ? ' done' : '');
+    li.innerHTML = `
+      <div class="checkbox">
+        <svg width="11" height="9" viewBox="0 0 11 9" fill="none">
+          <path d="M1 4.5L4 7.5L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="todo-text">${escHtml(t.text)}</span>
+      <span class="delete-btn" data-i="${i}">×</span>
+    `;
+    li.querySelector('.checkbox').parentElement.addEventListener('click', (e) => {
+      if (e.target.classList.contains('delete-btn')) return;
+      todos[i].done = !todos[i].done;
+      saveTodos(); renderTodos(); updateProgress();
+    });
+    li.querySelector('.delete-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      todos.splice(i, 1);
+      saveTodos(); renderTodos(); updateProgress();
+    });
+    list.appendChild(li);
+  });
+  updateProgress();
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+document.getElementById('addInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    todos.push({ text: e.target.value.trim(), done: false });
+    e.target.value = '';
+    saveTodos(); renderTodos();
+  }
+});
+
+// ── NOTES ──
+const notesArea = document.getElementById('notesArea');
+notesArea.value = localStorage.getItem(KEY_NOTES) || '';
+updateCharCount();
+
+notesArea.addEventListener('input', () => {
+  localStorage.setItem(KEY_NOTES, notesArea.value);
+  updateCharCount();
+});
+
+function updateCharCount() {
+  const n = notesArea.value.length;
+  document.getElementById('charCount').textContent = n === 0 ? '' : `${n} character${n!==1?'s':''}`;
+}
+
+// ── INIT ──
+renderTodos();
+updateHomeDot();
+</script>
+
+</body>
+</html>
